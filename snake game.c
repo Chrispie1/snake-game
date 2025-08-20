@@ -17,6 +17,7 @@ Point snake[MAX_LENGTH];
 Point food;
 int length = 1;
 int dirX, dirY;
+int score = 0;
 int gameOver;
 
 void initGame(){
@@ -35,6 +36,22 @@ void initGame(){
 void gotoXY(int x, int y){
     COORD coord = {x, y};
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
+}
+
+void hideCursor(){
+    HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_CURSOR_INFO info;
+    info.dwSize = 1;
+    info.bVisible = FALSE;
+    SetConsoleCursorInfo(consoleHandle, &info);
+}
+
+void showCursor(){
+    HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_CURSOR_INFO info;
+    info.dwSize = 1;
+    info.bVisible = TRUE;
+    SetConsoleCursorInfo(consoleHandle, &info);
 }
 
 void draw(){
@@ -67,6 +84,7 @@ void draw(){
         buffer[j][WIDTH] = '\0';
     }
 
+    hideCursor();
     gotoXY(0, 0);
     for (int j = 0; j != HEIGHT; j++){
         printf("%s\n",buffer[j]);
@@ -90,6 +108,16 @@ void input(){
     }
 }
 
+int recreatFood(){
+    for (int k = 0; k != length; k++){
+        if (food.x == snake[k].x && food.y == snake[k].y){
+            return 1;
+            break;
+        }
+    }
+    return 0;
+}
+
 void logic(){
 
     Point oldTail = snake[length - 1];
@@ -102,10 +130,16 @@ void logic(){
     snake[0].y += dirY;
 
     if(snake[0].x == food.x && snake[0].y == food.y){
-        length ++;
-        snake[length - 1] = oldTail;
-        food.x = rand() % (WIDTH - 2) + 1;
-        food.y = rand() % (HEIGHT - 2) + 1;
+        if (length != MAX_LENGTH){
+            length ++;
+            snake[length - 1] = oldTail;
+        }
+        score += 10;
+
+        do{
+            food.x = rand() % (WIDTH - 2) + 1;
+            food.y = rand() % (HEIGHT - 2) + 1;
+        }while(recreatFood());
     }
 
     for (int k = 1; k != length; k++){
@@ -129,6 +163,8 @@ int main(){
         logic();
         Sleep(500);
     }
+    printf("\nYour score is: %d\n", score);
+    showCursor();
 
     return 0;
 }
